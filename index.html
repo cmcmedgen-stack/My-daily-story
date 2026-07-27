@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 1: The First Step</title>
+  
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+  <style>
+    body {
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Daily Fiction Journal</title>
+  
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+  <style>
+    body {
+      font-family: 'Georgia', serif;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.8;
+      color: #2b2b2b;
+      background-color: #fdfbf7;
+    }
+
+    h1, h2, h3 {
+      font-family: sans-serif;
+    }
+
+    /* Writer / Admin Panel Styling */
+    .admin-panel {
+      background: #f0ede6;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #dcd7cd;
+      margin-bottom: 40px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-family: sans-serif;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #555;
+    }
+
+    input[type="text"], input[type="date"], textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      box-sizing: border-box;
+      font-family: 'Georgia', serif;
+    }
+
+    textarea.story-input {
+      height: 160px;
+      resize: vertical;
+    }
+
+    textarea.comment-input {
+      height: 80px;
+      resize: vertical;
+    }
+
+    button {
+      background-color: #2c3e50;
+      color: white;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: sans-serif;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #1a252f;
+    }
+
+    /* Dated Story Entry Styling */
+    .daily-entry {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 8px;
+      border: 1px solid #e5e2da;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .entry-date {
+      font-family: sans-serif;
+      font-size: 0.85rem;
+      color: #888;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+    }
+
+    .entry-title {
+      font-size: 1.6rem;
+      margin: 0 0 15px 0;
+      color: #1a1a1a;
+    }
+
+    .entry-text {
+      font-size: 1.1rem;
+      color: #333;
+      white-space: pre-wrap; /* Preserves paragraph spacing */
+    }
+
+    /* Comment Section Styling */
+    .comments-container {
+      margin-top: 50px;
+      padding-top: 30px;
+      border-top: 2px solid #e0ddd5;
+      font-family: sans-serif;
+    }
+
+    .comment-card {
+      background: #ffffff;
+      padding: 12px 16px;
+      border-radius: 6px;
+      border: 1px solid #e2e2e2;
+      margin-top: 12px;
+    }
+
+    .comment-author {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .comment-text {
+      margin: 6px 0 0 0;
+      color: #555;
+      font-family: 'Georgia', serif;
+    }
+  </style>
+</head>
+<body>
+
+  <section class="admin-panel">
+    <h2>✏️ Publish Daily Story Entry</h2>
+    <div class="form-group">
+      <label for="entryDate">Entry Date</label>
+      <input type="date" id="entryDate" />
+    </div>
+    <div class="form-group">
+      <label for="entryTitle">Title / Chapter Name</label>
+      <input type="text" id="entryTitle" placeholder="e.g. Day 1: The First Step" />
+    </div>
+    <div class="form-group">
+      <label for="entryText">Story Content</label>
+      <textarea id="entryText" class="story-input" placeholder="Write today's story update here..."></textarea>
+    </div>
+    <button id="publishStoryBtn">Publish Entry</button>
+  </section>
+
+  <main id="storyFeed">
+    </main>
+
+  <section class="comments-container">
+    <h3>💬 Reader Comments</h3>
+
+    <div class="form-group">
+      <input type="text" id="username" placeholder="Your Name" />
+    </div>
+    <div class="form-group">
+      <textarea id="commentText" class="comment-input" placeholder="Share your thoughts with the author..."></textarea>
+    </div>
+    <button id="submitCommentBtn">Post Comment</button>
+
+    <div id="commentsList">
+      </div>
+  </section>
+
+  <script>
+    // 1. Replace with your actual Firebase project config 
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // 2. Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    
+    // Database References
+    const storyRef = db.ref("story_entries");
+    const commentsRef = db.ref("comments");
+
+    // Automatically fill today's date into the date picker
+    document.getElementById("entryDate").valueAsDate = new Date();
+
+    // -------------------------------------------------------------
+    // PUBLISH STORY ENTRY TO FIREBASE
+    // -------------------------------------------------------------
+    document.getElementById("publishStoryBtn").addEventListener("click", () => {
+      const dateVal = document.getElementById("entryDate").value;
+      const titleVal = document.getElementById("entryTitle").value.trim();
+      const textVal = document.getElementById("entryText").value.trim();
+
+      if (!dateVal || !titleVal || !textVal) {
+        alert("Please fill in the date, title, and story text.");
+        return;
+      }
+
+      // Save to Firebase
+      storyRef.push({
+        date: dateVal,
+        title: titleVal,
+        text: textVal,
+        timestamp: Date.now()
+      });
+
+      // Clear input fields
+      document.getElementById("entryTitle").value = "";
+      document.getElementById("entryText").value = "";
+      alert("Story entry published successfully!");
+    });
+
+    // Fetch and display story entries live
+    storyRef.on("value", (snapshot) => {
+      const storyFeed = document.getElementById("storyFeed");
+      storyFeed.innerHTML = ""; // Clear current feed
+
+      const data = snapshot.val();
+      if (data) {
+        // Reverse so the newest daily updates appear at the top
+        Object.values(data).reverse().forEach((entry) => {
+          const article = document.createElement("article");
+          article.className = "daily-entry";
+
+          const dateEl = document.createElement("div");
+          dateEl.className = "entry-date";
+          dateEl.textContent = entry.date;
+
+          const titleEl = document.createElement("h2");
+          titleEl.className = "entry-title";
+          titleEl.textContent = entry.title;
+
+          const textEl = document.createElement("div");
+          textEl.className = "entry-text";
+          textEl.textContent = entry.text;
+
+          article.appendChild(dateEl);
+          article.appendChild(titleEl);
+          article.appendChild(textEl);
+
+          storyFeed.appendChild(article);
+        });
+      }
+    });
+
+    // -------------------------------------------------------------
+    // POST COMMENTS TO FIREBASE [cite: 145]
+    // -------------------------------------------------------------
+    document.getElementById("submitCommentBtn").addEventListener("click", () => {
+      const author = document.getElementById("username").value.trim();
+      const text = document.getElementById("commentText").value.trim();
+
+      if (!author || !text) {
+        alert("Please enter both your name and a comment.");
+        return;
+      }
+
+      commentsRef.push({
+        author: author,
+        text: text,
+        timestamp: Date.now()
+      });
+
+      document.getElementById("username").value = "";
+      document.getElementById("commentText").value = "";
+    });
+
+    // Fetch and display comments live
+    commentsRef.on("value", (snapshot) => {
+      const commentsList = document.getElementById("commentsList");
+      commentsList.innerHTML = "";
+
+      const data = snapshot.val();
+      if (data) {
+        Object.values(data).reverse().forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "comment-card";
+
+          const authorEl = document.createElement("div");
+          authorEl.className = "comment-author";
+          authorEl.textContent = item.author;
+
+          const textEl = document.createElement("p");
+          textEl.className = "comment-text";
+          textEl.textContent = item.text;
+
+          card.appendChild(authorEl);
+          card.appendChild(textEl);
+          commentsList.appendChild(card);
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>
+      font-family: 'Georgia', serif;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.8;
+      color: #2b2b2b;
+      background-color: #fdfbf7;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .story-content p {
+      font-size: 1.15rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Comment Section Styling */
+    .comments-container {
+      margin-top: 50px;
+      padding-top: 30px;
+      border-top: 2px solid #e0ddd5;
+      font-family: sans-serif;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      background-color: #2c3e50;
+      color: white;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #1a252f;
+    }
+
+    .comment-card {
+      background: #ffffff;
+      padding: 12px 16px;
+      border-radius: 6px;
+      border: 1px solid #e2e2e2;
+      margin-top: 12px;
+    }
+
+    .comment-author {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .comment-text {
+      margin: 6px 0 0 0;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <article class="story-content">
+    <h1>Chapter 1: The Silent Horizon</h1>
+    <p>The wind carried the quiet whisper of autumn across the valley. Rowan stood at the edge of the ridge, looking out over the endless sea of pine trees...</p>
+    <p>Every journey begins with a single choice, but some choices carry the weight of entire worlds.</p>
+  </article>
+
+  <section class="comments-container">
+    <h3>Discussion & Reader Comments</h3>
+
+    <div class="form-group">
+      <input type="text" id="username" placeholder="Your Name" />
+    </div>
+    <div class="form-group">
+      <textarea id="commentText" placeholder="Share your thoughts..."></textarea>
+    </div>
+    <button id="submitBtn">Post Comment</button>
+
+    <div id="commentsList">
+      </div>
+  </section>
+
+  <script>
+    // 1. Replace with your actual Firebase project config [cite: 47]
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzqcm4DtbaV0SD6ZsgsvlFs2Qlr6rZ_xs",
+      authDomain: "story-for-the-day.firebaseapp.com",
+      databaseURL: "https://story-for-the-day-default-rtdb.firebaseio.com",
+      projectId: "story-for-the-day",
+      storageBucket: "story-for-the-day.firebasestorage.app",
+      messagingSenderId: "869877075489",
+      appId: "1:869877075489:web:bcdb9bcfb5b0c1b6be9d60"
+    };
+
+    // 2. Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const commentsRef = db.ref("comments");
+
+    // 3. Post Comment to Firebase
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      const author = document.getElementById("username").value.trim();
+      const text = document.getElementById("commentText").value.trim();
+
+      if (!author || !text) {
+        alert("Please enter both your name and a comment.");
+        return;
+      }
+
+      // Push new comment entry to Firebase Realtime Database [cite: 46, 47]
+      commentsRef.push({
+        author: author,
+        text: text,
+        timestamp: Date.now()
+      });
+
+      // Clear input fields
+      document.getElementById("username").value = "";
+      document.getElementById("commentText").value = "";
+    });
+
+    // 4. Real-time listener to fetch and display comments automatically [cite: 47, 48]
+    commentsRef.on("value", (snapshot) => {
+      const commentsList = document.getElementById("commentsList");
+      commentsList.innerHTML = ""; // Clear existing UI list
+
+      const data = snapshot.val();
+      if (data) {
+        // Convert object entries to array and reverse to display newest first
+        Object.values(data).reverse().forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "comment-card";
+
+          const authorEl = document.createElement("div");
+          authorEl.className = "comment-author";
+          authorEl.textContent = item.author;
+
+          const textEl = document.createElement("p");
+          textEl.className = "comment-text";
+          textEl.textContent = item.text;
+
+          card.appendChild(authorEl);
+          card.appendChild(textEl);
+          commentsList.appendChild(card);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
